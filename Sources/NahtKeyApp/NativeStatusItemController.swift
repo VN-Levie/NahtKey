@@ -95,6 +95,14 @@ final class NativeStatusItemController: NSObject, NSMenuDelegate {
         menu.delegate = self
         menu.autoenablesItems = false
         secureInputItem.isEnabled = false
+        let warningStyle = NSImage.SymbolConfiguration(pointSize: 13, weight: .medium)
+            .applying(.init(paletteColors: [.black, .systemYellow]))
+        secureInputItem.image = NSImage(systemSymbolName: "exclamationmark.triangle.fill",
+                                       accessibilityDescription: nil)?.withSymbolConfiguration(warningStyle)
+        secureInputItem.image?.isTemplate = false
+        if #available(macOS 27.0, *) {
+            secureInputItem.preferredImageVisibility = .visible
+        }
         menu.addItem(secureInputItem)
         menu.addItem(secureInputSeparator)
         toggleItem.target = self

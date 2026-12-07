@@ -6,7 +6,7 @@ Bộ gõ tiếng Việt cho macOS, hỗ trợ VNI, Telex và thư viện sửa l
 
 Yêu cầu **Mac Apple Silicon (M1 trở lên), macOS 14 trở lên**.
 
-1. Tải `NahtKey-0.7.0-macos-arm64.zip` tại [GitHub Releases](https://github.com/VN-Levie/NahtKey/releases/latest), giải nén và kéo **NahtKey.app** vào **Applications**.
+1. Tải `NahtKey-0.7.1-macos-arm64.zip` tại [GitHub Releases](https://github.com/VN-Levie/NahtKey/releases/latest), giải nén và kéo **NahtKey.app** vào **Applications**.
 2. Mở NahtKey và cấp **quyền Trợ năng** khi được yêu cầu.
 3. Chọn nguồn nhập **ABC**, tắt bộ gõ tiếng Việt khác, rồi chọn **VNI** hoặc **Telex** trong NahtKey.
 
@@ -14,7 +14,7 @@ Bản phát hành chưa có notarization. Nếu macOS chặn lần mở đầu, 
 
 Khi cập nhật, chọn **Thoát hoàn toàn NahtKey** trong menu bar trước khi thay ứng dụng.
 
-**Lưu ý:** Khi macOS bật Secure Event Input, NahtKey không xử lý phím. Bấm biểu tượng vòng cấm trên menu bar để xem ứng dụng nào đang giữ Secure Input, nếu macOS xác định được.
+**Lưu ý:** Khi macOS bật Secure Event Input, NahtKey không xử lý phím (không gõ được tiếng Việt). Bấm biểu tượng vòng cấm trên menu bar để xem ứng dụng nào đang giữ Secure Input, nếu macOS xác định được.
 
 ## Sử dụng
 
