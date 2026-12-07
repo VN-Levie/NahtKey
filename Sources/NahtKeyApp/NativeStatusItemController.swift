@@ -177,7 +177,7 @@ final class NativeStatusItemController: NSObject, NSMenuDelegate {
         guard let base else { return nil }
         let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { bounds in
             base.draw(in: bounds)
-            let center = NSPoint(x: 8.02, y: 8.54)
+            let center = NSPoint(x: 8.02, y: 9.14)
             let radius: CGFloat = 7.2
             let ring = NSBezierPath(ovalIn: NSRect(x: center.x - radius, y: center.y - radius,
                                                   width: 2 * radius, height: 2 * radius))
