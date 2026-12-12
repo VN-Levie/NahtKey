@@ -58,6 +58,8 @@ struct MainView: View {
                     .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
                         Text("NahtKey").font(.title2.weight(.semibold))
+                        Text(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
+                            .font(.caption).foregroundStyle(.secondary)
                         Text("\(keyboard.inputMethod.displayName) \(keyboard.isEnabled ? "đang bật" : "đang tắt")")
                             .font(.subheadline).foregroundStyle(.secondary)
                     }

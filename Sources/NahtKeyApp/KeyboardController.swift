@@ -20,7 +20,7 @@ final class KeyboardController: ObservableObject {
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
     private var permissionTimer: Timer?
-    private var workspaceObserver: NSObjectProtocol?
+    private var workspaceObservers: [NSObjectProtocol] = []
     private var lastInputPID: pid_t?
     private let ownBundleID = Bundle.main.bundleIdentifier ?? "vn.nahtkey.mac"
     private let eventSource = KeyboardController.makeEventSource()
@@ -48,14 +48,23 @@ final class KeyboardController: ObservableObject {
         wantsEnabled = applicationState.globalEnabled
         inputMethod = InputMethod(rawValue: UserDefaults.standard.string(forKey: "inputMethod") ?? "vni") ?? .vni
         engine.inputMethod = inputMethod
-        refreshEnvironment()
-        workspaceObserver = NSWorkspace.shared.notificationCenter.addObserver(
+        let workspaceCenter = NSWorkspace.shared.notificationCenter
+        // Subscribe before the first scan so a keyboard app launched during
+        // initialization cannot fall between the scan and observer setup.
+        workspaceObservers.append(workspaceCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated {
                 self?.refreshEnvironment()
             }
+        })
+        for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
+            workspaceObservers.append(workspaceCenter.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.refreshCompetingInputApps() }
+            })
         }
+        refreshEnvironment()
+        refreshCompetingInputApps()
         permissionTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.refreshEnvironment() }
         }
@@ -96,21 +105,30 @@ final class KeyboardController: ObservableObject {
     }
 
     func refreshEnvironment() {
-        let previouslyPermitted = hasPermission
-        hasPermission = AXIsProcessTrusted()
+        refreshPermissionState()
         _ = currentInputApplication()
+    }
+
+    private func refreshPermissionState() {
+        let previouslyPermitted = hasPermission
+        let permitted = AXIsProcessTrusted()
+        if hasPermission != permitted { hasPermission = permitted }
         if IsSecureEventInputEnabled() { resetComposition(); keyDelivery.reset(); toggleGesture.reset() }
-        let competitors: Set<String> = ["com.trankynam.GoTiengViet", "com.tuyenmai.openkey", "com.lamquangminh.evkey"]
-        otherInputApps = NSWorkspace.shared.runningApplications.compactMap { app in
-            guard let id = app.bundleIdentifier else { return nil }
-            let name = app.localizedName ?? id
-            return competitors.contains(id) || name.lowercased().contains("evkey") ? name : nil
-        }.sorted()
         if !hasPermission {
             if let tap { CGEvent.tapEnable(tap: tap, enable: false) }
             if isEnabled { stop() }
         }
         if hasPermission && !previouslyPermitted { start(refresh: false, activate: wantsEnabled) }
+    }
+
+    private func refreshCompetingInputApps() {
+        let competitors: Set<String> = ["com.trankynam.GoTiengViet", "com.tuyenmai.openkey", "com.lamquangminh.evkey"]
+        let found = NSWorkspace.shared.runningApplications.compactMap { app -> String? in
+            guard let id = app.bundleIdentifier else { return nil }
+            let name = app.localizedName ?? id
+            return competitors.contains(id) || name.lowercased().contains("evkey") ? name : nil
+        }.sorted()
+        if otherInputApps != found { otherInputApps = found }
     }
 
     func requestPermission() {

@@ -11,6 +11,7 @@ final class ApplicationLifecycle: NSObject, NSApplicationDelegate, NSWindowDeleg
     private let keyboard = KeyboardController()
     private let loginItem = LoginItemController()
     private let navigation = MainWindowNavigation()
+    private lazy var updates = AppUpdates()
     private var dictionaryObservation: AnyCancellable?
     private var mainWindow: NSWindow?
     private var allowsTermination = false
@@ -25,12 +26,21 @@ final class ApplicationLifecycle: NSObject, NSApplicationDelegate, NSWindowDeleg
             event: NSAppleEventManager.shared().currentAppleEvent,
             arguments: ProcessInfo.processInfo.arguments)
         NSApp.setActivationPolicy(.accessory)
+        updates.canRelaunch = { [weak self] in
+            guard let self else { return false }
+            guard self.navigation.editor != nil || self.mainWindow?.attachedSheet != nil else { return true }
+            self.showMainWindow()
+            let alert = NSAlert()
+            alert.messageText = "Hãy hoàn tất chỉnh sửa trước khi cập nhật."
+            alert.runModal()
+            return false
+        }
         installApplicationMenu()
         dictionaryObservation = dictionary.$entries.sink { [weak self] entries in
             self?.keyboard.updateCorrections(Dictionary(uniqueKeysWithValues: entries.map { ($0.raw, $0.replacement) }))
         }
         statusItemController = NativeStatusItemController(
-            keyboard: keyboard,
+            keyboard: keyboard, updates: updates,
             openWindow: { [weak self] in self?.showMainWindow() },
             addWord: { [weak self] in
                 guard let self else { return }
@@ -51,7 +61,7 @@ final class ApplicationLifecycle: NSObject, NSApplicationDelegate, NSWindowDeleg
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard !allowsTermination, !isSystemTermination else { return .terminateNow }
+        guard !allowsTermination, !updates.relaunching, !isSystemTermination else { return .terminateNow }
         hideToMenuBar()
         return .terminateCancel
     }
@@ -125,6 +135,8 @@ final class ApplicationLifecycle: NSObject, NSApplicationDelegate, NSWindowDeleg
             return menu
         }
         let appMenu = submenu("NahtKey")
+        appMenu.addItem(withTitle: "Kiểm tra cập nhật…", action: #selector(AppUpdates.check), keyEquivalent: "").target = updates
+        appMenu.addItem(.separator())
         for key in ["h", "q"] {
             let title = key == "h" ? "Ẩn NahtKey" : "Ẩn cửa sổ"
             let item = appMenu.addItem(withTitle: title, action: #selector(hideFromMenu(_:)), keyEquivalent: key)

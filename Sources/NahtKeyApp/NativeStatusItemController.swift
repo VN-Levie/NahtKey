@@ -7,6 +7,9 @@ import NahtKeyCore
 @MainActor
 final class NativeStatusItemController: NSObject, NSMenuDelegate {
     private let keyboard: KeyboardController
+    private let updates: AppUpdates
+    private let checkUpdate = NSMenuItem(title: "Kiểm tra cập nhật…", action: #selector(AppUpdates.check), keyEquivalent: "")
+    private let automaticUpdate = NSMenuItem(title: "Tự động kiểm tra cập nhật", action: #selector(AppUpdates.toggleAutomatic(_:)), keyEquivalent: "")
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let menu = NSMenu(title: "NahtKey")
     private let secureInputItem = NSMenuItem()
@@ -25,8 +28,9 @@ final class NativeStatusItemController: NSObject, NSMenuDelegate {
     private var observation: AnyCancellable?
     private var removed = false
 
-    init(keyboard: KeyboardController, openWindow: @escaping () -> Void, addWord: @escaping () -> Void, quit: @escaping () -> Void) {
+    init(keyboard: KeyboardController, updates: AppUpdates, openWindow: @escaping () -> Void, addWord: @escaping () -> Void, quit: @escaping () -> Void) {
         self.keyboard = keyboard
+        self.updates = updates
         self.openWindow = openWindow
         self.addWord = addWord
         self.quit = quit
@@ -71,6 +75,8 @@ final class NativeStatusItemController: NSObject, NSMenuDelegate {
 
     func menuWillOpen(_ menu: NSMenu) {
         refreshSecureInputStatus()
+        checkUpdate.isEnabled = updates.canCheck
+        automaticUpdate.state = updates.automatic ? .on : .off
     }
 
     private func refreshSecureInputStatus() {
@@ -127,6 +133,11 @@ final class NativeStatusItemController: NSObject, NSMenuDelegate {
         let openItem = NSMenuItem(title: "Mở NahtKey…", action: #selector(showMainWindow(_:)), keyEquivalent: "")
         openItem.target = self
         menu.addItem(openItem)
+        menu.addItem(.separator())
+        checkUpdate.target = updates
+        automaticUpdate.target = updates
+        menu.addItem(checkUpdate)
+        menu.addItem(automaticUpdate)
         menu.addItem(.separator())
         let quitItem = NSMenuItem(title: "Thoát hoàn toàn NahtKey", action: #selector(quitApplication(_:)), keyEquivalent: "")
         quitItem.target = self

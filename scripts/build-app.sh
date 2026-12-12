@@ -2,8 +2,8 @@
 set -euo pipefail
 task_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$task_root"
-swift build -c release
-binary_dir="$(swift build -c release --show-bin-path)"
+swift build --disable-keychain --disable-netrc -c release
+binary_dir="$(swift build --disable-keychain --disable-netrc -c release --show-bin-path)"
 bundle="$task_root/dist/NahtKey.app"
 mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources"
 cp "$binary_dir/NahtKey" "$bundle/Contents/MacOS/NahtKey"
@@ -37,8 +37,8 @@ cat > "$bundle/Contents/Info.plist" <<'PLIST'
 <key>CFBundleIdentifier</key><string>vn.nahtkey.mac</string>
 <key>CFBundleExecutable</key><string>NahtKey</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.7.1</string>
-<key>CFBundleVersion</key><string>21</string>
+<key>CFBundleShortVersionString</key><string>0.7.2</string>
+<key>CFBundleVersion</key><string>23</string>
 <key>LSUIElement</key><true/>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>
@@ -51,8 +51,9 @@ PLIST
 /usr/libexec/PlistBuddy -c "Merge $icon_output/icon.plist" "$bundle/Contents/Info.plist"
 signing_identity="${NAHTKEY_SIGN_IDENTITY:-$(git config --local --get nahtkey.signingIdentity || true)}"
 signing_identity="${signing_identity:--}"
+scripts/embed-sparkle.sh "$bundle" "$signing_identity"
 codesign --force --sign "$signing_identity" --identifier vn.nahtkey.mac "$bundle"
-codesign --verify --strict "$bundle"
+codesign --verify --strict --deep "$bundle"
 # Package mtime is used by Finder/Spotlight/icon caches. mkdir/ditto alone can
 # leave the original 0.1 package date even while every file inside is updated.
 touch "$bundle"

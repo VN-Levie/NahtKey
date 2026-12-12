@@ -6,13 +6,15 @@ Bộ gõ tiếng Việt cho macOS, hỗ trợ VNI, Telex và thư viện sửa l
 
 Yêu cầu **Mac Apple Silicon (M1 trở lên), macOS 14 trở lên**.
 
-1. Tải `NahtKey-0.7.1-macos-arm64.zip` tại [GitHub Releases](https://github.com/VN-Levie/NahtKey/releases/latest), giải nén và kéo **NahtKey.app** vào **Applications**.
+1. Tải `NahtKey-0.7.2-macos-arm64.zip` tại [GitHub Releases](https://github.com/VN-Levie/NahtKey/releases/latest), giải nén và kéo **NahtKey.app** vào **Applications**.
 2. Mở NahtKey và cấp **quyền Trợ năng** khi được yêu cầu.
 3. Chọn nguồn nhập **ABC**, tắt bộ gõ tiếng Việt khác, rồi chọn **VNI** hoặc **Telex** trong NahtKey.
 
 Bản phát hành chưa có notarization. Nếu macOS chặn lần mở đầu, vào **System Settings → Privacy & Security → Open Anyway** theo [hướng dẫn của Apple](https://support.apple.com/en-us/102445).
 
-Khi cập nhật, chọn **Thoát hoàn toàn NahtKey** trong menu bar trước khi thay ứng dụng.
+Nếu đang dùng bản 0.7.1 trở về trước, chọn **Thoát hoàn toàn NahtKey** trong menu bar trước khi thay ứng dụng lần đầu. Từ 0.7.2, chọn **Kiểm tra cập nhật…** trong menu NahtKey, rồi xác nhận cài và mở lại. Hoàn tất biểu mẫu đang sửa trước khi cập nhật.
+
+NahtKey kiểm tra bản mới trên GitHub mỗi ngày. Có thể tắt **Tự động kiểm tra cập nhật** trong cùng menu. Gói cập nhật và tệp thông tin phiên bản đều được xác minh chữ ký. Nội dung gõ và từ điển không được gửi đi.
 
 **Lưu ý:** Khi macOS bật Secure Event Input, NahtKey không xử lý phím (không gõ được tiếng Việt). Bấm biểu tượng vòng cấm trên menu bar để xem ứng dụng nào đang giữ Secure Input, nếu macOS xác định được.
 
@@ -70,17 +72,17 @@ Phím chuyển mặc định **Ctrl+Shift**; có thể chọn **Cmd+Shift**, **C
 
 ## Phát triển
 
-Mã nguồn dùng Swift và SwiftUI, không có package ngoài. Cần Xcode 26 trở lên để biên dịch icon.
+Mã nguồn dùng Swift, SwiftUI và [Sparkle 2](https://sparkle-project.org/) để cập nhật ứng dụng. Cần Xcode 26 trở lên để biên dịch icon.
 
 ```sh
-swift test
+swift test --disable-keychain --disable-netrc
 ./scripts/build-app.sh
 # Thoát hoàn toàn NahtKey trước khi cài:
 ./scripts/install-local.sh
 open /Applications/NahtKey.app
 ```
 
-App được tạo tại `dist/NahtKey.app`. Dùng `./scripts/package-release.sh` để tạo ZIP Apple Silicon và checksum. Xem [cấu hình ký mã](docs/code-signing.md) và [các trường hợp kiểm thử](docs/typing-findings.md).
+App được tạo tại `dist/NahtKey.app`. Dùng `./scripts/package-release.sh` để tạo ZIP Apple Silicon, checksum và appcast có chữ ký. Xem [cấu hình ký mã](docs/code-signing.md) và [các trường hợp kiểm thử](docs/typing-findings.md).
 
 ## Credit và các dự án tham khảo
 
@@ -97,4 +99,4 @@ NahtKey triển khai bằng Swift riêng, không nhập trực tiếp engine ho�
 
 ## Giấy phép
 
-[MIT License](LICENSE). Các dự án tham khảo giữ nguyên giấy phép của từng dự án.
+[MIT License](LICENSE). Bản phân phối kèm [giấy phép Sparkle](https://github.com/sparkle-project/Sparkle/blob/2.10.1/LICENSE) trong `Contents/Resources/Sparkle-LICENSE`. Các dự án tham khảo giữ nguyên giấy phép của từng dự án.
