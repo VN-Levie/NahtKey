@@ -21,7 +21,10 @@ guard lines.count == 3, lines[0].hasPrefix("edSignature: "), lines[1] == "length
       let signature = Data(base64Encoded: String(lines[0].dropFirst("edSignature: ".count))),
       key.isValidSignature(signature, for: feed) else { fail("Invalid feed signature") }
 let document = try XMLDocument(data: feed, options: [.nodeLoadExternalEntitiesNever])
-let identifiers = try document.nodes(forXPath: "/rss/channel/*[local-name()='bundleIdentifier' and namespace-uri()='http://www.andymatuschak.org/xml-namespaces/sparkle']")
+guard let channels = document.rootElement()?.elements(forName: "channel"), channels.count == 1 else {
+    fail("Expected exactly one feed channel")
+}
+let identifiers = channels[0].elements(forLocalName: "bundleIdentifier", uri: "http://www.andymatuschak.org/xml-namespaces/sparkle")
 guard identifiers.count == 1, identifiers.first?.stringValue == "vip.melab.nahtsoft.key" else { fail("Unexpected feed bundle identifier") }
 let items = try document.nodes(forXPath: "/rss/channel/item")
 guard items.count == 1, let item = items.first as? XMLElement,
