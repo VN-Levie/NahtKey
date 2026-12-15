@@ -4,15 +4,15 @@ Bộ gõ tiếng Việt cho macOS, hỗ trợ VNI, Telex và thư viện sửa l
 
 ## Hướng dẫn
 
-Yêu cầu **Mac Apple Silicon (M1 trở lên), macOS 14 trở lên**.
+Yêu cầu **macOS 14 trở lên**. Bản Universal có mã cho Apple Silicon và Intel. Chưa kiểm thử trên máy Intel.
 
-1. Tải `NahtKey-0.7.2-macos-arm64.zip` tại [GitHub Releases](https://github.com/VN-Levie/NahtKey/releases/latest), giải nén và kéo **NahtKey.app** vào **Applications**.
+1. Tải `NahtKey-0.7.4-macos-universal.zip` tại [GitHub Releases](https://github.com/VN-Levie/NahtKey/releases/latest), giải nén và kéo **NahtKey.app** vào **Applications**.
 2. Mở NahtKey và cấp **quyền Trợ năng** khi được yêu cầu.
 3. Chọn nguồn nhập **ABC**, tắt bộ gõ tiếng Việt khác, rồi chọn **VNI** hoặc **Telex** trong NahtKey.
 
 Bản phát hành chưa có notarization. Nếu macOS chặn lần mở đầu, vào **System Settings → Privacy & Security → Open Anyway** theo [hướng dẫn của Apple](https://support.apple.com/en-us/102445).
 
-Nếu đang dùng bản 0.7.1 trở về trước, chọn **Thoát hoàn toàn NahtKey** trong menu bar trước khi thay ứng dụng lần đầu. Từ 0.7.2, chọn **Kiểm tra cập nhật…** trong menu NahtKey, rồi xác nhận cài và mở lại. Hoàn tất biểu mẫu đang sửa trước khi cập nhật.
+Chọn **Kiểm tra cập nhật…** trong menu NahtKey. Bản 0.7.4 tự chuyển thiết lập khi mở lần đầu, giữ thư viện từ ở vị trí cũ và ưu tiên các lựa chọn đã lưu trong bản MeLab. Kiểm tra lại quyền Trợ năng và khởi động cùng macOS nếu cần. Nếu không cập nhật được trong app, chọn **Thoát hoàn toàn NahtKey** rồi thay ứng dụng bằng bản tải từ GitHub.
 
 NahtKey kiểm tra bản mới trên GitHub mỗi ngày. Có thể tắt **Tự động kiểm tra cập nhật** trong cùng menu. Gói cập nhật và tệp thông tin phiên bản đều được xác minh chữ ký. Nội dung gõ và từ điển không được gửi đi.
 
@@ -82,7 +82,7 @@ swift test --disable-keychain --disable-netrc
 open /Applications/NahtKey.app
 ```
 
-App được tạo tại `dist/NahtKey.app`. Dùng `./scripts/package-release.sh` để tạo ZIP Apple Silicon, checksum và appcast có chữ ký. Xem [cấu hình ký mã](docs/code-signing.md) và [các trường hợp kiểm thử](docs/typing-findings.md).
+App được tạo tại `dist/NahtKey.app`. Dùng `./scripts/build-app.sh --universal` rồi `./scripts/package-release.sh` để tạo ZIP Universal, checksum và appcast có chữ ký. Xem [cấu hình ký mã](docs/code-signing.md) và [các trường hợp kiểm thử](docs/typing-findings.md).
 
 ## Credit và các dự án tham khảo
 
@@ -99,4 +99,4 @@ NahtKey triển khai bằng Swift riêng, không nhập trực tiếp engine ho�
 
 ## Giấy phép
 
-[MIT License](LICENSE). Bản phân phối kèm [giấy phép Sparkle](https://github.com/sparkle-project/Sparkle/blob/2.10.1/LICENSE) trong `Contents/Resources/Sparkle-LICENSE`. Các dự án tham khảo giữ nguyên giấy phép của từng dự án.
+[MIT License](LICENSE). Bản phân phối kèm [giấy phép Sparkle](https://github.com/sparkle-project/Sparkle/blob/2.11.0/LICENSE) trong `Contents/Resources/Sparkle-LICENSE`. Các dự án tham khảo giữ nguyên giấy phép của từng dự án.

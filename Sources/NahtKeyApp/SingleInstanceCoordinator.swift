@@ -3,7 +3,7 @@ import AppKit
 /// Owns the process gate before any keyboard hook, dictionary, or menu exists.
 @MainActor
 final class SingleInstanceCoordinator: NSObject {
-    private static let reopenNotification = Notification.Name("vn.nahtkey.mac.showMainWindow")
+    private static let reopenNotification = Notification.Name("vip.melab.nahtsoft.key.showMainWindow")
     private let center = DistributedNotificationCenter.default()
     private let user = String(getuid())
     private var lock: SingleInstanceLock?

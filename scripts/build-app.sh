@@ -2,8 +2,15 @@
 set -euo pipefail
 task_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$task_root"
-swift build --disable-keychain --disable-netrc -c release
-binary_dir="$(swift build --disable-keychain --disable-netrc -c release --show-bin-path)"
+build_args=(--disable-keychain --disable-netrc -c release)
+case "${1:-}" in
+    ""|--native) ;;
+    --universal) build_args+=(--arch arm64 --arch x86_64) ;;
+    *) echo "Usage: $0 [--native|--universal]" >&2; exit 2 ;;
+esac
+[ "$#" -le 1 ] || exit 2
+swift build "${build_args[@]}"
+binary_dir="$(swift build "${build_args[@]}" --show-bin-path)"
 bundle="$task_root/dist/NahtKey.app"
 mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources"
 cp "$binary_dir/NahtKey" "$bundle/Contents/MacOS/NahtKey"
@@ -23,7 +30,7 @@ xcrun actool "$task_root/assets/NahtKey.icon" \
     --target-device mac \
     --platform macosx \
     --minimum-deployment-target 14.0 \
-    --bundle-identifier vn.nahtkey.mac \
+    --bundle-identifier vip.melab.nahtsoft.key \
     --output-partial-info-plist "$icon_output/icon.plist" \
     --output-format human-readable-text --warnings --errors --notices
 cp "$icon_output/Assets.car" "$bundle/Contents/Resources/Assets.car"
@@ -34,11 +41,11 @@ cat > "$bundle/Contents/Info.plist" <<'PLIST'
 <plist version="1.0"><dict>
 <key>CFBundleName</key><string>NahtKey</string>
 <key>CFBundleDisplayName</key><string>NahtKey</string>
-<key>CFBundleIdentifier</key><string>vn.nahtkey.mac</string>
+<key>CFBundleIdentifier</key><string>vip.melab.nahtsoft.key</string>
 <key>CFBundleExecutable</key><string>NahtKey</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.7.2</string>
-<key>CFBundleVersion</key><string>23</string>
+<key>CFBundleShortVersionString</key><string>0.7.4</string>
+<key>CFBundleVersion</key><string>25</string>
 <key>LSUIElement</key><true/>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>
@@ -52,8 +59,12 @@ PLIST
 signing_identity="${NAHTKEY_SIGN_IDENTITY:-$(git config --local --get nahtkey.signingIdentity || true)}"
 signing_identity="${signing_identity:--}"
 scripts/embed-sparkle.sh "$bundle" "$signing_identity"
-codesign --force --sign "$signing_identity" --identifier vn.nahtkey.mac "$bundle"
-codesign --verify --strict --deep "$bundle"
+runtime=()
+if codesign -dv "$bundle/Contents/Frameworks/Sparkle.framework" 2>&1 | grep -E '^TeamIdentifier=[A-Z0-9]{10}$' >/dev/null; then
+    runtime=(--options runtime)
+fi
+codesign --force ${runtime[@]+"${runtime[@]}"} --timestamp=none --sign "$signing_identity" --identifier vip.melab.nahtsoft.key "$bundle"
+codesign --verify --strict --deep --all-architectures "$bundle"
 # Package mtime is used by Finder/Spotlight/icon caches. mkdir/ditto alone can
 # leave the original 0.1 package date even while every file inside is updated.
 touch "$bundle"

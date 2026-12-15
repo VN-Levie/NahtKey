@@ -23,6 +23,9 @@ get() { /usr/libexec/PlistBuddy -c "Print :$1" "$plist"; }
 version="$(get CFBundleShortVersionString)"
 build="$(get CFBundleVersion)"
 id="$(get CFBundleIdentifier)"
+test "$id" = vip.melab.nahtsoft.key
+test "$(get SUAllowsPackageUpdates)" = false
+test "$(get SURequireFeedBundleIdentifier)" = true
 min="$(get LSMinimumSystemVersion)"
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$build" =~ ^[0-9]+$ ]]
 test "$(get SUFeedURL)" = "https://github.com/VN-Levie/$name/releases/latest/download/appcast.xml"

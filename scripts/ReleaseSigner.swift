@@ -9,28 +9,19 @@ func stop(_ text: String) -> Never {
     exit(1)
 }
 let args = CommandLine.arguments
-guard args.count >= 3, ["init", "archive", "feed"].contains(args[1]),
-      args[2].range(of: #"^[a-zA-Z0-9.-]+$"#, options: .regularExpression) != nil else {
-    stop("Usage: release-signer init bundleID | archive|feed bundleID publicKey path")
+guard args.count == 5, ["archive", "feed"].contains(args[1]) else {
+    stop("Usage: release-signer archive|feed bundleID publicKey path")
 }
-let account = args[2]
+let bundleID = args[2]
+// Keep the existing Ed25519 key. Only Keychain lookup uses the former ID.
+guard bundleID == "vip.melab.nahtsoft.key" else { stop("Unexpected application identifier") }
+let account = "vn.nahtkey.mac"
 let search: [String: Any] = [
     kSecClass as String: kSecClassGenericPassword,
     kSecAttrService as String: "vn.nahtsoft.release.ed25519.v1",
     kSecAttrAccount as String: account
 ]
 typealias Key = Curve25519.Signing.PrivateKey
-if args[1] == "init" {
-    let key = Key()
-    var record = search
-    record[kSecAttrLabel as String] = "NahtSoft release signing (\(account))"
-    record[kSecValueData as String] = key.rawRepresentation
-    let result = SecItemAdd(record as CFDictionary, nil)
-    guard result == errSecSuccess else { stop("Keychain creation failed (\(result)). Existing keys are never replaced.") }
-    print(key.publicKey.rawRepresentation.base64EncodedString())
-    exit(0)
-}
-guard args.count == 5 else { stop("Missing public key or file") }
 var query = search
 query[kSecReturnData as String] = true
 var stored: CFTypeRef?
@@ -47,7 +38,7 @@ if args[1] == "archive" {
     print(signature)
 } else {
     guard url.lastPathComponent == "appcast.xml", data.range(of: Data("<!-- sparkle-signatures:".utf8)) == nil,
-          data.range(of: Data("<sparkle:bundleIdentifier>\(account)</sparkle:bundleIdentifier>".utf8)) != nil else {
+          data.range(of: Data("<sparkle:bundleIdentifier>\(bundleID)</sparkle:bundleIdentifier>".utf8)) != nil else {
         stop("Expected an unsigned appcast for this app")
     }
     // Sparkle 2 signed feed format. All bytes preceding this block are signed.

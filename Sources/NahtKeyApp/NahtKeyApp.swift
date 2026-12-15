@@ -19,6 +19,7 @@ enum NahtKeyApp {
             return
         }
         if instance.isPrimary {
+            LegacyDefaultsMigration.run()
             let lifecycle = ApplicationLifecycle()
             instance.handleReopen { [weak lifecycle] in lifecycle?.requestMainWindow() }
             app.delegate = lifecycle

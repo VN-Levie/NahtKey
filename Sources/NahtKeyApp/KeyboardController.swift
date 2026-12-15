@@ -22,7 +22,7 @@ final class KeyboardController: ObservableObject {
     private var permissionTimer: Timer?
     private var workspaceObservers: [NSObjectProtocol] = []
     private var lastInputPID: pid_t?
-    private let ownBundleID = Bundle.main.bundleIdentifier ?? "vn.nahtkey.mac"
+    private let ownBundleID = Bundle.main.bundleIdentifier ?? "vip.melab.nahtsoft.key"
     private let eventSource = KeyboardController.makeEventSource()
     private var commitSpaceAsText = false
     private var isSafariAddressField = false
